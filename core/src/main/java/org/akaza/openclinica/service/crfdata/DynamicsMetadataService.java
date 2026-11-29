@@ -478,13 +478,30 @@ public class DynamicsMetadataService implements MetadataServiceInterface {
      * always looked up in the source item's event, so this one check covers the target too.
      */
     public boolean isInClosedStudyEvent(ItemDataBean itemDataBean) {
-        ItemDataBean stored = (ItemDataBean) getItemDataDAO().findByPK(itemDataBean.getId());
-        if (stored == null || stored.getEventCRFId() == 0) {
+        if (itemDataBean.getId() == 0) {
             return false;
         }
+        ItemDataBean stored = (ItemDataBean) getItemDataDAO().findByPK(itemDataBean.getId());
         EventCRFBean eventCrf = getEventCRFDAO().findByPK(stored.getEventCRFId());
-        SubjectEventStatus status = getStudyEventDAO().findByPK(eventCrf.getStudyEventId()).getSubjectEventStatus();
-        return status != null && status.isClosedForImport();
+        StudyEventBean studyEvent = getStudyEventDAO().findByPK(eventCrf.getStudyEventId());
+        return isClosedStudyEvent(itemDataBean, stored, eventCrf, studyEvent);
+    }
+
+    /**
+     * The decision for {@link #isInClosedStudyEvent}. An item the runner did not take from the database (id 0) is
+     * in no event yet. For a stored item, the DAOs return an empty bean (id 0) when a row is not found or the query
+     * fails, and an empty StudyEventBean says SCHEDULED; so an item, event CRF, study event or status that cannot
+     * be read counts as closed, and a failed lookup does not let a batch or import rule write into a locked event.
+     */
+    static boolean isClosedStudyEvent(ItemDataBean item, ItemDataBean stored, EventCRFBean eventCrf, StudyEventBean studyEvent) {
+        if (item.getId() == 0) {
+            return false;
+        }
+        if (stored.getId() == 0 || eventCrf.getId() == 0 || studyEvent.getId() == 0) {
+            return true;
+        }
+        SubjectEventStatus status = studyEvent.getSubjectEventStatus();
+        return status == null || status.getId() == 0 || status.isClosedForImport();
     }
 
     private void insert(Integer itemDataId,
