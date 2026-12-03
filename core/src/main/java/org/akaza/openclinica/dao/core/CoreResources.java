@@ -18,7 +18,6 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
-import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Enumeration;
@@ -763,6 +762,7 @@ public class CoreResources implements ResourceLoaderAware {
     }
 
     public InputStream getInputStream(String fileName) throws IOException {
+    	logger.info("brah_filename: " + fileName);
         return resourceLoader.getResource("classpath:properties/" + fileName).getInputStream();
     }
 
