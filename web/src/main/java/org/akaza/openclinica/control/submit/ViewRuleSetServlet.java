@@ -5,7 +5,7 @@
  * For details see: https://libreclinica.org/license
  * copyright (C) 2003 - 2011 Akaza Research
  * copyright (C) 2003 - 2019 OpenClinica
- * copyright (C) 2020 - 2024 LibreClinica
+ * copyright (C) 2020 - 2026 LibreClinica
  */
 package org.akaza.openclinica.control.submit;
 
@@ -65,7 +65,18 @@ public class ViewRuleSetServlet extends SecureController {
             addPageMessage(respage.getString("please_choose_a_CRF_to_view"));
             forwardPage(Page.CRF_LIST);
         } else {
-            RuleSetBean ruleSetBean = getRuleSetService().getRuleSetById(currentStudy, ruleSetId);
+            RuleSetBean ruleSetBean;
+            try {
+                ruleSetBean = new RuleAssignmentAccess(currentStudy).ruleSet(ruleSetId,
+                    id -> getRuleSetService().getRuleSetById(currentStudy, String.valueOf(id)));
+            } catch (RuleAssignmentAccess.NotFoundException e) {
+                addPageMessage(respage.getString(e.getMessageKey()));
+                forwardPage(Page.LIST_RULE_SETS_SERVLET);
+                return;
+            } catch (IllegalArgumentException e) {
+                RuleAssignmentAccess.sendFailure(response, e);
+                return;
+            }
             Boolean firstTime = true;
             String validRuleSetRuleIds = "";
             for (int j = 0; j < ruleSetBean.getRuleSetRules().size(); j++) {
