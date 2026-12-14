@@ -6,17 +6,19 @@
     xmlns:security="http://www.springframework.org/schema/security"
     xmlns:oauth="http://www.springframework.org/schema/security/oauth2"
     xsi:schemaLocation="http://www.springframework.org/schema/beans
-                           http://www.springframework.org/schema/beans/spring-beans.xsd
+                           https://www.springframework.org/schema/beans/spring-beans.xsd
                            http://www.springframework.org/schema/util
-                           http://www.springframework.org/schema/util/spring-util.xsd
+                           https://www.springframework.org/schema/util/spring-util.xsd
                            http://www.springframework.org/schema/security
-                           http://www.springframework.org/schema/security/spring-security.xsd
+                           https://www.springframework.org/schema/security/spring-security.xsd
                            http://www.springframework.org/schema/security/oauth2 
-                           http://www.springframework.org/schema/security/spring-security-oauth2.xsd">
+                           https://www.springframework.org/schema/security/spring-security-oauth2.xsd">
 
 
   <security:http entry-point-ref="authenticationProcessingFilterEntryPoint" use-expressions="true">
     
+    <!-- csrf was desabled by default for spring <4.x; after upgrade to 5.x, we need to disable it explicitly. -->
+    <security:csrf disabled="true"/>
     <security:anonymous />
     <security:intercept-url pattern="/pages/login/login" access="permitAll"/>
     <security:intercept-url pattern="/SystemStatus" access="permitAll"/>
