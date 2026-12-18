@@ -5,7 +5,7 @@
  * For details see: https://libreclinica.org/license
  * copyright (C) 2003 - 2011 Akaza Research
  * copyright (C) 2003 - 2019 OpenClinica
- * copyright (C) 2020 - 2024 LibreClinica
+ * copyright (C) 2020 - 2026 LibreClinica
  */
 package org.akaza.openclinica.logic.expressionTree;
 
@@ -34,6 +34,8 @@ public class RelationalOpNode extends ExpressionNode {
         double x, y;
         String l = String.valueOf(left.testValue());
         String r = String.valueOf(right.testValue());
+        rejectPartialDate(left);
+        rejectPartialDate(right);
         if(blankAgainstDateyyyyMMdd(l,r)) {
             return "blankAgainstDateyyyyMMdd";
         }
@@ -106,6 +108,16 @@ public class RelationalOpNode extends ExpressionNode {
         }
     }
     
+    /**
+     * A partial date has no order relative to another date. Its test value is blank, so without this check the
+     * comparison with a date would be accepted as a blank DATE.
+     */
+    private void rejectPartialDate(ExpressionNode node) throws OpenClinicaSystemException {
+        if (node.isPartialDate()) {
+            throw new OpenClinicaSystemException("OCRERR_0053", new Object[] { node.getNumber(), op.toString() });
+        }
+    }
+
     private boolean blankAgainstDateyyyyMMdd(String l, String r) {
         return l.isEmpty() && ExpressionTreeHelper.isDateyyyyMMdd(r) 
                 || r.isEmpty() && ExpressionTreeHelper.isDateyyyyMMdd(l);
