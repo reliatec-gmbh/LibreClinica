@@ -5,7 +5,7 @@
  * For details see: https://libreclinica.org/license
  * copyright (C) 2003 - 2011 Akaza Research
  * copyright (C) 2003 - 2019 OpenClinica
- * copyright (C) 2020 - 2024 LibreClinica
+ * copyright (C) 2020 - 2026 LibreClinica
  */
 package org.akaza.openclinica.dao.submit;
 
@@ -395,6 +395,11 @@ public class ItemDataDAO extends AuditableEntityDAO<ItemDataBean> {
                 } else if (StringUtil.isPartialYearMonth(pDate, yearMonthFormat, this.locale)) {
                     temp = new SimpleDateFormat(ApplicationConstants.getPDateFormatInSavedData(), this.locale).format(new SimpleDateFormat(yearMonthFormat,
                             this.locale).parse(pDate));
+                } else if (StringUtil.isFormatDate(pDate, ApplicationConstants.getDateFormatInItemData(), this.locale)
+                        || StringUtil.isPartialYearMonth(pDate, ApplicationConstants.getPDateFormatInSavedData(), this.locale)) {
+                    // Already in the stored format (yyyy-MM-dd / yyyy-MM), as ODM import sends it:
+                    // keep it, as convertedItemDateValue does for DATE. Before, it fell through and was saved as "".
+                    temp = pDate;
                 }
             } catch (Exception ex) {
                 logger.warn("Parsial Date Parsing Exception........");
