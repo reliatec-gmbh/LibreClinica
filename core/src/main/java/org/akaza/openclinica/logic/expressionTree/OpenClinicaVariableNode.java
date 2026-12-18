@@ -5,7 +5,7 @@
  * For details see: https://libreclinica.org/license
  * copyright (C) 2003 - 2011 Akaza Research
  * copyright (C) 2003 - 2019 OpenClinica
- * copyright (C) 2020 - 2024 LibreClinica
+ * copyright (C) 2020 - 2026 LibreClinica
  */
 package org.akaza.openclinica.logic.expressionTree;
 
@@ -24,6 +24,7 @@ import org.akaza.openclinica.service.rule.expression.ExpressionService;
  */
 public class OpenClinicaVariableNode extends ExpressionNode {
     String number;
+    private boolean partialDate;
     ExpressionService expressionService;
     ExpressionObjectWrapper expressionWrapper;
     private final String STARTDATE =".STARTDATE";
@@ -53,6 +54,11 @@ public class OpenClinicaVariableNode extends ExpressionNode {
     String getNumber() {
         return number;
 
+    }
+
+    @Override
+    boolean isPartialDate() {
+        return partialDate;
     }
 
     /**
@@ -127,6 +133,7 @@ public class OpenClinicaVariableNode extends ExpressionNode {
                 return theTest(testDate);
             }
             case 10: {
+                partialDate = true;
                 return theTest(testPDate);
             }
             case 11: {

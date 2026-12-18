@@ -5,7 +5,7 @@
  * For details see: https://libreclinica.org/license
  * copyright (C) 2003 - 2011 Akaza Research
  * copyright (C) 2003 - 2019 OpenClinica
- * copyright (C) 2020 - 2024 LibreClinica
+ * copyright (C) 2020 - 2026 LibreClinica
  */
 package org.akaza.openclinica.logic.expressionTree;
 
@@ -46,6 +46,13 @@ public abstract class ExpressionNode {
 
     String getNumber() {
         return null;
+    }
+
+    /**
+     * @return true if testValue() found that this node is a partial date (PDATE) item
+     */
+    boolean isPartialDate() {
+        return false;
     }
 
     public void setExpressionParser(OpenClinicaExpressionParser expressionParser) {
