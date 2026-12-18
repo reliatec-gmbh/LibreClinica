@@ -5,7 +5,7 @@
  * For details see: https://libreclinica.org/license
  * copyright (C) 2003 - 2011 Akaza Research
  * copyright (C) 2003 - 2019 OpenClinica
- * copyright (C) 2020 - 2024 LibreClinica
+ * copyright (C) 2020 - 2026 LibreClinica
  */
 package org.akaza.openclinica.service.rule.expression;
 
@@ -20,6 +20,7 @@ import java.util.regex.Pattern;
 import javax.sql.DataSource;
 
 import org.akaza.openclinica.bean.admin.CRFBean;
+import org.akaza.openclinica.bean.core.ApplicationConstants;
 import org.akaza.openclinica.bean.core.ItemDataType;
 import org.akaza.openclinica.bean.core.Status;
 import org.akaza.openclinica.bean.core.SubjectEventStatus;
@@ -53,7 +54,6 @@ import org.akaza.openclinica.domain.rule.RuleSetBean;
 import org.akaza.openclinica.domain.rule.expression.ExpressionObjectWrapper;
 import org.akaza.openclinica.exception.OpenClinicaSystemException;
 import org.akaza.openclinica.i18n.util.ResourceBundleProvider;
-import org.akaza.openclinica.logic.expressionTree.ExpressionTreeHelper;
 import org.joda.time.DateMidnight;
 import org.joda.time.DateTimeZone;
 import org.joda.time.format.DateTimeFormatter;
@@ -162,17 +162,21 @@ public class ExpressionService {
         return true;
     }
 
+    /**
+     * Rules compare dates as yyyy-MM-dd. The form and ItemDataDAO give a DATE in the format and locale of the user
+     * interface, so it has to be read in that locale, not in the default one of the JVM. A value which is already
+     * yyyy-MM-dd (import) is returned as it is.
+     */
     public String ifValueIsDate(ItemBean itemBean, String value) {
-        String theFinalValue = value;
-
         if (value != null && itemBean.getDataType() == ItemDataType.DATE) {
-            value = Utils.convertedItemDateValue(
+            return Utils.convertedItemDateValue(
                 value,
-                ResourceBundleProvider.getFormatBundle().getString("date_format_string"), "MM/dd/yyyy"
+                ResourceBundleProvider.getFormatBundle().getString("date_format_string"),
+                ApplicationConstants.getDateFormatInItemData(),
+                ResourceBundleProvider.getLocale()
             );
-            theFinalValue = ExpressionTreeHelper.isValidDateMMddyyyy(value);
         }
-        return theFinalValue;
+        return value;
     }
 
     private String getValueFromDb(String expression, List<ItemDataBean> itemData, Map<Integer, ItemBean> itemBeans)
