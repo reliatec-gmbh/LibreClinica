@@ -859,7 +859,7 @@ public class SpreadSheetTableClassic implements SpreadSheetTable {// extends
                                 + " AND CV.CRF_VERSION_ID is not null AND CV.CRF_ID ="
                                 + crfId
                                 + " ) "
-                                + " ORDER BY I.OC_ID DESC LIMIT 1) ";
+                                + " ORDER BY I.OC_OID DESC LIMIT 1) ";
                         
                         String sql2 =
                                 "INSERT INTO ITEM_FORM_METADATA (CRF_VERSION_ID, RESPONSE_SET_ID," + "ITEM_ID,SUBHEADER,HEADER,LEFT_ITEM_TEXT,"
